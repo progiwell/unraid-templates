@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Maintainer>
+  <Icon>https://raw.githubusercontent.com/progiwell/debrid-hub/main/extension/icons/icon-128.png</Icon>
+  <Profile>Progiwell (pro-jee-well) builds lightweight, open-source self-hosted utilities with zero third-party telemetry.</Profile>
+  <WebPage>https://progiwell.com</WebPage>
+  <DonateLink>https://progiwell.com/donate/</DonateLink>
+  <DonateText>Donate to Progiwell</DonateText>
+</Maintainer>

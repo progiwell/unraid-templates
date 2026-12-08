@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Container version="2">
+  <Name>debrid-hub</Name>
+  <Repository>ghcr.io/progiwell/debrid-hub:latest</Repository>
+  <Registry>https://github.com/orgs/progiwell/packages/container/package/debrid-hub</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/progiwell/debrid-hub/issues</Support>
+  <Project>https://progiwell.com/tools/debrid-hub/</Project>
+  <Overview>Lightweight (&lt;50 MB RAM) self-hosted Debrid daemon (FastAPI + aria2c + unrar) with qBittorrent Web API v2 emulation for *arr stacks and companion browser extensions.</Overview>
+  <Description>Debrid Hub unifies your Debrid download workflow into one lean Alpine container. Send torrents, magnet links, info-hashes, or hoster links from the Chrome/Firefox browser extension or Web UI to resolve via your Debrid provider, download at high speed with multi-connection aria2c, extract archives with unrar/7-Zip, and hand off completed files to Sonarr/Radarr over TRaSH-aligned paths.</Description>
+  <Category>Downloaders: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8080]/settings</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/progiwell/unraid-templates/main/templates/debrid-hub.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/progiwell/debrid-hub/main/extension/icons/icon-128.png</Icon>
+  <ExtraParams>--memory=256m --stop-timeout=30</ExtraParams>
+  <DonateText>Donate to Progiwell</DonateText>
+  <DonateLink>https://progiwell.com/donate/</DonateLink>
+  <Config Name="WebUI Port" Target="8080" Default="38415" Mode="tcp" Description="Host port mapped to the Debrid Hub Web UI and REST API (port 8080 inside container)." Type="Port" Display="always" Required="true" Mask="false">38415</Config>
+  <Config Name="Downloads Path" Target="/downloads" Default="/mnt/user/data/downloads" Mode="rw" Description="Host downloads folder (TRaSH Guides standard /mnt/user/data/downloads for atomic moves into *arr)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/downloads</Config>
+  <Config Name="Appdata Config" Target="/config" Default="/mnt/user/appdata/debrid-hub" Mode="rw" Description="Persistent configuration directory storing settings.json and SQLite job state." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/debrid-hub</Config>
+  <Config Name="API Auth Key (Optional)" Target="API_AUTH_KEY" Default="" Mode="" Description="Optional shared secret (X-API-Key header) to protect server endpoints. Leave blank if unnecessary on a private LAN." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Unraid user ID for file ownership (default 99 = nobody)." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Unraid group ID for file ownership (default 100 = users)." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="002" Mode="" Description="File permission mask for downloaded and extracted files (002 allows group write)." Type="Variable" Display="advanced" Required="false" Mask="false">002</Config>
+  <Config Name="Real-Debrid API Key (Headless Optional)" Target="RD_API_KEY" Default="" Mode="" Description="Optional for headless automation. Normal setup configures your API token in the Web UI at /settings." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Aria2c Max Connections" Target="ARIA2C_MAX_CONNECTIONS" Default="16" Mode="" Description="Maximum concurrent connections per server for aria2c." Type="Variable" Display="advanced" Required="false" Mask="false">16</Config>
+  <Config Name="Aria2c Split" Target="ARIA2C_SPLIT" Default="16" Mode="" Description="Number of parallel chunks used by aria2c per download." Type="Variable" Display="advanced" Required="false" Mask="false">16</Config>
+  <Config Name="Auto Extract Archives" Target="AUTO_EXTRACT" Default="true" Mode="" Description="Automatically extract downloaded RAR/7z/ZIP archives after completion." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Cleanup Archives After Extract" Target="CLEANUP_AFTER_EXTRACT" Default="true" Mode="" Description="Delete original archive parts after successful extraction." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+</Container>

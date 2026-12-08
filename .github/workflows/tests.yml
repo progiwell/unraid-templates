@@ -1,0 +1,29 @@
+name: Template Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install Linter
+        run: pip install ruff
+
+      - name: Lint & Validate Templates
+        run: |
+          ruff check tests/
+          python3 -m unittest discover -s tests -v
