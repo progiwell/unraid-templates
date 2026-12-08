@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CA_PROFILE_PATH = ROOT_DIR / "ca_profile.xml"
@@ -70,28 +70,42 @@ class TestUnraidTemplates(unittest.TestCase):
 
                 for tag in REQUIRED_CONTAINER_TAGS:
                     val = (root.findtext(tag) or "").strip()
-                    self.assertTrue(val, f"Missing or empty <{tag}> in {template_path.name}")
+                    self.assertTrue(
+                        val, f"Missing or empty <{tag}> in {template_path.name}"
+                    )
 
                 configs = root.findall("Config")
-                self.assertTrue(configs, f"Expected <Config> entries in {template_path.name}")
+                self.assertTrue(
+                    configs, f"Expected <Config> entries in {template_path.name}"
+                )
                 for cfg in configs:
                     for attr in REQUIRED_CONFIG_ATTRS:
-                        self.assertIn(attr, cfg.attrib, f"Missing {attr} on Config in {template_path.name}")
+                        self.assertIn(
+                            attr,
+                            cfg.attrib,
+                            f"Missing {attr} on Config in {template_path.name}",
+                        )
 
     def test_debrid_hub_template_defaults_and_secret_masks(self) -> None:
         debrid_path = TEMPLATES_DIR / "debrid-hub.xml"
         root = ET.parse(debrid_path).getroot()
 
         self.assertEqual(root.findtext("Name"), "debrid-hub")
-        self.assertEqual(root.findtext("Repository"), "ghcr.io/progiwell/debrid-hub:latest")
+        self.assertEqual(
+            root.findtext("Repository"), "ghcr.io/progiwell/debrid-hub:latest"
+        )
         self.assertEqual(root.findtext("Shell"), "sh")
         self.assertEqual(root.findtext("WebUI"), "http://[IP]:[PORT:8080]/settings")
 
         by_target = {cfg.attrib["Target"]: cfg for cfg in root.findall("Config")}
         self.assertEqual(by_target["8080"].attrib["Default"], "38415")
         self.assertEqual(by_target["8080"].attrib["Type"], "Port")
-        self.assertEqual(by_target["/downloads"].attrib["Default"], "/mnt/user/data/downloads")
-        self.assertEqual(by_target["/config"].attrib["Default"], "/mnt/user/appdata/debrid-hub")
+        self.assertEqual(
+            by_target["/downloads"].attrib["Default"], "/mnt/user/data/downloads"
+        )
+        self.assertEqual(
+            by_target["/config"].attrib["Default"], "/mnt/user/appdata/debrid-hub"
+        )
         self.assertEqual(by_target["PUID"].attrib["Default"], "99")
         self.assertEqual(by_target["PGID"].attrib["Default"], "100")
         self.assertEqual(by_target["UMASK"].attrib["Default"], "002")
@@ -99,9 +113,22 @@ class TestUnraidTemplates(unittest.TestCase):
         self.assertEqual(by_target["RD_API_KEY"].attrib["Mask"], "true")
 
     def test_no_forbidden_opsec_or_copy_terms(self) -> None:
-        pattern = re.compile(r"(ahlun4211|castiwell|/Users/|100\.64\.|\bvps\b|ad-free|without ads)", re.IGNORECASE)
+        pattern = re.compile(
+            r"(ahlun4211|castiwell|/Users/|100\.64\.|\bvps\b|ad-free|without ads)",
+            re.IGNORECASE,
+        )
+        ignored_dirs = {
+            ".git",
+            ".ruff_cache",
+            "__pycache__",
+            ".pytest_cache",
+            ".worktrees",
+        }
+        this_file = Path(__file__).resolve()
         for path in sorted(ROOT_DIR.rglob("*")):
-            if not path.is_file() or ".git" in path.parts or path.resolve() == Path(__file__).resolve():
+            if not path.is_file() or any(d in path.parts for d in ignored_dirs):
+                continue
+            if path.resolve() == this_file:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             self.assertIsNone(
